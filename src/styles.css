@@ -1,1 +1,217 @@
-/* You can add global styles to this file, and also import other style files */
+.tabla-scroll {
+   max-height: 400px; /* ajusta según tu necesidad */
+  overflow-y: auto;
+  overflow-x: auto;
+  border: 1px solid #ccc; /* opcional, para visualizar el contenedor */
+}
+
+/* Estilo general de tablas */
+.tbl-picking {
+  width: 90%;
+  min-width: 900px;
+  border-collapse: collapse;
+  font-size: 0.95em;
+}
+
+.tbl-picking thead {
+  background: #008686;
+  color: #fff;
+}
+
+
+
+/* Columnas */
+.tbl-picking th,
+.tbl-picking td {
+  padding: 6px;
+  white-space: nowrap;
+  text-align: left;
+}
+
+/* Solo para la tabla de detalle (scroll vertical en tbody) */
+.tabla-detalle {
+  display: block;
+}
+
+.tbl-picking tbody tr:nth-child(even) {
+  background-color: #f2f2f2; /* gris claro */
+}
+
+.tbl-picking tbody tr:nth-child(odd) {
+  background-color: #ffffff; /* blanco */
+}
+
+
+.tabla-detalle thead {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+}
+
+.tabla-detalle tbody {
+  display: block;
+  max-height: 200px; /* Ajusta según tu preferencia */
+  overflow-y: auto;
+}
+
+.tabla-detalle tbody tr {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+}
+
+.titulo-principal {
+  font-size: 28px;
+  font-weight: 600;
+  color: #008686;
+  border-left: 6px solid #008686;
+  padding-left: 12px;
+  margin-bottom: 24px;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+fade-in {
+  animation: aparecer 0.5s ease-in-out;
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Estilo para el mensaje */
+.mensaje-carga {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  font-weight: 500;
+  color: #008686;
+  font-size: 16px;
+  padding: 8px;
+}
+
+/* Spinner animado */
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 3px solid #b2dfdb;
+  border-top: 3px solid #008686;
+  border-radius: 50%;
+  animation: girar 0.8s linear infinite;
+}
+
+.pantalla-cargando {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: white;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.contenedor-carga {
+  text-align: center;
+  color: #008686;
+  font-size: 16px;
+  animation: aparecer 0.6s ease-in-out;
+}
+
+
+.contenedor-carga {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  background-color: #f0f8ff;
+  border: 2px dashed #008686;
+  border-radius: 12px;
+  margin: 20px auto;
+  max-width: 600px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.logo-carga {
+  width: 100px;
+  height: auto;
+  margin-bottom: 20px;
+}
+
+.mensaje-carga {
+  font-size: 20px;
+  color: #008686;
+  font-weight: bold;
+  text-align: center;
+}
+
+.logo-carga {
+  width: 100px;
+  height: auto;
+  margin-bottom: 20px;
+  animation: girar 2s linear infinite;
+}
+
+
+/* Fondo modal semi-transparente */
+.modal-cargando {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.4); /* oscurece el fondo */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+/* Caja central del modal */
+.modal-contenido {
+  background: #ffffff;
+  padding: 30px 40px;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+
+/* Spinner animado */
+.spinner {
+  width: 60px;
+  height: 60px;
+  border: 6px solid #ccc;
+  border-top-color: #008686; /* color principal */
+  border-radius: 50%;
+  animation: girar 1s linear infinite;
+  margin: 0 auto 16px;
+}
+
+@keyframes girar {
+  to { transform: rotate(360deg); }
+}
+
+/* Texto de carga */
+.texto-cargando {
+  font-weight: bold;
+  color: #008686;
+  font-size: 1.1rem;
+}
+
+
+@keyframes girar {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
