@@ -34,6 +34,9 @@ export class AppComponent implements OnInit {
   grupoSeleccionado: string = '';
   bodegaSeleccionado: string = '';
   esMuestra: boolean = false;
+  anioSeleccionado!: number;
+  mesSeleccionado!: number;
+  fechaInventario!: string;
 
 
   categoriasAccesorios = [
@@ -50,6 +53,11 @@ export class AppComponent implements OnInit {
     // Carga todas las órdenes activas automáticamente al iniciar
    // this.cargarTodasLasOrdenes();
     //  this.cargarTodasLasOrdenes();
+     const hoy = new Date();
+  this.anioSeleccionado = hoy.getFullYear();  // 2025
+  this.mesSeleccionado = hoy.getMonth() + 1; // 9
+  this.fechaInventario = hoy.toISOString().split("T")[0]; // yyyy-mm-dd
+
   }
 
 
@@ -174,13 +182,91 @@ obtenerSaldosStock(grupo: string, bodega: string, categoria: string , esMuestra:
 }
 
 
+obtenerSaldosStockUbicacion(anio: number,mes: number,fechaInventario: string,grupo: string, bodega: string, categoria: string , esMuestra: boolean)
+ {
+
+
+    if (!anio) {
+    alert('⚠️ Debe seleccionar un anio antes de continuar');
+    return;
+  }
+
+    if (!mes) {
+    alert('⚠️ Debe seleccionar un Mes antes de continuar');
+    return;
+  }
+
+     if (!fechaInventario) {
+    alert('⚠️ Debe seleccionar un Mes antes de continuar');
+    return;
+  }
+
+
+   if (!grupo) {
+    alert('⚠️ Debe seleccionar un grupo antes de continuar');
+    return;
+  }
+
+
+
+   if (!bodega) {
+    alert('⚠️ Debe seleccionar un Bodega antes de continuar');
+    return;
+  }
+
+
+
+  this.cargando = true;
+
+  this.sapService.obtenerSaldosStockUbicacion(anio,mes,fechaInventario,grupo, bodega, categoria, esMuestra).subscribe({
+    next: (orden) => {
+      console.log('📦 Stock:', JSON.stringify(orden, null, 2));
+
+      const data = Array.isArray(orden.data) ? orden.data : [];
+
+      if (data.length === 0) {
+        console.warn('⚠️ No se encontraron datos en la respuesta de SAP:', data);
+      }
+
+      
+      
+      this.ordenes = data;
+      this.ordenesFiltradas = [...data];
+      this.cargando = false;
+
+       Swal.fire({
+  icon: 'success',
+  title: '¡Listo!',
+  text: 'Datos enviados correctamente a SQL Server (BodegaMantenedor)',
+  confirmButtonColor: '#3085d6',
+  confirmButtonText: 'Aceptar'
+});
+
+
+      
+  
+ 
+        
+    },
+    error: (err) => {
+      console.error('Error al buscar orden:', err);
+      this.ordenes = [];
+      this.ordenesFiltradas = [];
+      this.cargando = false;
+    }
+  });
+}
+
+
 
 limpiarFiltros() {
   this.grupoSeleccionado = '';
   this.categoriaSeleccionada = '';
   this.bodegaSeleccionado = '';
   this.filtro = '';
-  this.ordenesFiltradas = [...this.ordenes]; // Para mostrar todos los datos sin filtros
+  //this.ordenesFiltradas = [...this.ordenes]; // Para mostrar todos los datos sin filtros
+  this.ordenesFiltradas = [];
+ ;
 }
 
 

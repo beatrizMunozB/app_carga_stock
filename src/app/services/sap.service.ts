@@ -15,8 +15,6 @@ export class SapService {
   constructor(private http: HttpClient) {}
 
 
-
-
   obtenerSaldosStock(grupo: string, bodega: string, categoria: string ,  esMuestra: boolean): Observable<any> 
   {
   
@@ -32,6 +30,27 @@ export class SapService {
   //console.log(' URL generada para obtenerSaldosStock:', url);
   return this.http.get<any>(url, { params });
   }
+
+
+    obtenerSaldosStockUbicacion(anio: number,mes: number,fechaInventario: string,grupo: string, bodega: string, categoria: string ,  esMuestra: boolean): Observable<any> 
+  {
+  
+    const params = new HttpParams()
+    .set('anio', anio)
+    .set('mes', mes)
+    .set('fechaInventario', fechaInventario)
+    .set('grupo', grupo)
+    .set('bodega', bodega)
+    .set('categoria', categoria)
+    .set('esMuestra', esMuestra ? 'true' : 'false');
+
+  //console.log(' Valor de docNum:', docNum); // <-- Asegúrate que no sea undefined o ''
+  //const url = `${this.baseUrl}/SaldosStock?Bodega=${CodigoBodega}`;
+  const url = `${this.baseUrl}/obtenerSaldosStockUbicacion`;
+  //console.log(' URL generada para obtenerSaldosStock:', url);
+  return this.http.get<any>(url, { params });
+  }
+
 
 
   enviarSaldosStockASQL(datos: any[]) {
