@@ -34,9 +34,11 @@ export class AppComponent implements OnInit {
   grupoSeleccionado: string = '';
   bodegaSeleccionado: string = '';
   esMuestra: boolean = false;
-  anioSeleccionado!: number;
+
   mesSeleccionado!: number;
   fechaInventario!: string;
+  anios: number[] = [];
+  anioSeleccionado: number = new Date().getFullYear();
 
 
   categoriasAccesorios = [
@@ -45,15 +47,19 @@ export class AppComponent implements OnInit {
   { codigo: 'C3', nombre: 'ACEITES' }
 ];
 
-  private ordenesSub: Subscription | null = null;
+
 
   constructor(private sapService: SapService) {}
 
   ngOnInit(): void {
-    // Carga todas las órdenes activas automáticamente al iniciar
-   // this.cargarTodasLasOrdenes();
-    //  this.cargarTodasLasOrdenes();
-     const hoy = new Date();
+  
+  const hoy = new Date();
+  const anioActual = new Date().getFullYear();
+
+  for (let a = 2025; a <= anioActual + 5; a++) {
+    this.anios.push(a);
+  }
+
   this.anioSeleccionado = hoy.getFullYear();  // 2025
   this.mesSeleccionado = hoy.getMonth() + 1; // 9
   this.fechaInventario = hoy.toISOString().split("T")[0]; // yyyy-mm-dd
@@ -72,20 +78,7 @@ convertirADate(fechaISO: string): string {
   const anio = fecha.getFullYear();
   return `${dia}-${mes}-${anio}`;
 }
-/*
-convertirADate2(fechaISO: string): string {
-  if (!fechaISO) return 'Fecha no disponible';
 
-  let fecha: Date;
-
-  // Manejar formato tipo "/Date(1721606400000)/"
-  const match = fechaISO.match(/\/Date\((\d+)\)\//);
-  if (match) {
-    fecha = new Date(Number(match[1]));
-  } else {
-    fecha = new Date(fechaISO);
-  }
-    */
 
  convertirADate2(fechaISO: string): string {
   if (!fechaISO) return 'Fecha inválida';
@@ -149,25 +142,61 @@ obtenerSaldosStock(grupo: string, bodega: string, categoria: string , esMuestra:
 
 */
 
-obtenerSaldosStock(grupo: string, bodega: string, categoria: string , esMuestra: boolean) {
+obtenerSaldosStock(anio: number, mes: number, fechaInventario: string, grupo: string, bodega: string, categoria: string, esMuestra: boolean) {
+
+  if (!anio) {
+    alert('⚠️ Debe seleccionar un anio antes de continuar');
+    return;
+  }
+
+  if (!mes) {
+    alert('⚠️ Debe seleccionar un Mes antes de continuar');
+    return;
+  }
+
+  if (!fechaInventario) {
+    alert('⚠️ Debe seleccionar un Mes antes de continuar');
+    return;
+  }
+
+  if (!grupo) {
+    alert('⚠️ Debe seleccionar un grupo antes de continuar');
+    return;
+  }
+
+  if (!bodega) {
+    alert('⚠️ Debe seleccionar un Bodega antes de continuar');
+    return;
+  }
+
   this.cargando = true;
 
-  this.sapService.obtenerSaldosStock(grupo, bodega, categoria, esMuestra).subscribe({
+  this.sapService.obtenerSaldosStock(anio, mes, fechaInventario, grupo, bodega, categoria, esMuestra).subscribe({
     next: (orden) => {
       console.log('📦 Stock:', JSON.stringify(orden, null, 2));
 
-      const data = Array.isArray(orden.data) ? orden.data : [];
+      const dataOriginal = Array.isArray(orden.data) ? orden.data : [];
 
-      if (data.length === 0) {
-        console.warn('⚠️ No se encontraron datos en la respuesta de SAP:', data);
+      console.log(`✅ Cantidad de registros recibidos: ${dataOriginal.length}`);
+
+      if (dataOriginal.length === 0) {
+        console.warn('⚠️ No se encontraron datos en la respuesta de SAP:', dataOriginal);
       }
+
+     const data = dataOriginal.map((item: any) => ({
+  anio,
+  mes,
+  fechaInventario,
+  ...item
+}));
+
+console.log("📤 Datos que se enviarán a SQL:", JSON.stringify(data, null, 2));
 
       this.ordenes = data;
       this.ordenesFiltradas = [...data];
 
-  
       if (data.length > 0) {
-        this.enviarDatosASQL(); // Reutiliza tu función existente
+        this.enviarDatosASQL();
       } else {
         this.cargando = false;
       }
@@ -244,8 +273,7 @@ obtenerSaldosStockUbicacion(anio: number,mes: number,fechaInventario: string,gru
 
 
       
-  
- 
+
         
     },
     error: (err) => {
@@ -275,6 +303,9 @@ enviarDatosASQL() {
     alert('No hay datos para enviar a SQL Server');
     return;
   }
+
+    console.log("📤 Enviando a SQL Server (ordenesFiltradas):", 
+              JSON.stringify(this.ordenesFiltradas, null, 2));
 
   this.sapService.enviarSaldosStockASQL(this.ordenesFiltradas).subscribe({
     next: (res) => {

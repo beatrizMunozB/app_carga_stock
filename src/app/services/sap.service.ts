@@ -15,10 +15,13 @@ export class SapService {
   constructor(private http: HttpClient) {}
 
 
-  obtenerSaldosStock(grupo: string, bodega: string, categoria: string ,  esMuestra: boolean): Observable<any> 
+  obtenerSaldosStock(anio: number,mes: number,fechaInventario: string,grupo: string, bodega: string, categoria: string ,  esMuestra: boolean): Observable<any> 
   {
   
     const params = new HttpParams()
+    .set('anio', anio)
+    .set('mes', mes)
+    .set('fechaInventario', fechaInventario)
     .set('grupo', grupo)
     .set('bodega', bodega)
     .set('categoria', categoria)
